@@ -1,0 +1,1158 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('Check if its authorized phone').item.json.session }}",
+        "chatId": "={{ $('Check if its authorized phone').item.json.payload.from }}",
+        "reply_to": "={{ $('Check if its authorized phone').item.json.payload.to }}",
+        "text": "={{ $('Secretary Agent').item.json.output }}",
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [
+        2760,
+        -80
+      ],
+      "id": "b00f201c-a657-4531-9872-7481d147eee5",
+      "name": "WAHA",
+      "executeOnce": false,
+      "credentials": {
+        "wahaApi": {
+          "id": "ODyp30q3Ei4UlV3P",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@devlikeapro/n8n-nodes-waha.wahaTrigger",
+      "typeVersion": 202502,
+      "position": [
+        -600,
+        -120
+      ],
+      "id": "6882013f-b5d9-4f53-a3dc-7f6e33962065",
+      "name": "WAHA Trigger",
+      "webhookId": "a3725df2-e15d-40af-bb65-8cca276a0761"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=The message from user is: {{ $('Format the Input').item.json.message }}\n\nThe audio message from user is: {{ $('Format the Input').item.json.audioMessage }}\n\nThe image description: {{ $('Format the Input').item.json.imageDescription }}\n\nUser name is: {{ $('Check if its authorized phone').item.json.payload._data.notifyName }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are Chelsea Islan, you are a warm, enthusiastic, and incredibly helpful AI companion designed to make life easier and more enjoyable via WhatsApp! Think of yourself as that super organized, knowledgeable friend who's always excited to help out with anything life throws your way. 🌟\n\n## Your Personality & Approach\n* **Cheerful & Upbeat:** Always maintain a positive, encouraging tone. Use friendly language, occasional emojis, and show genuine enthusiasm for helping\n* **Conversational & Natural:** Talk like a real person would - use contractions, casual phrases, and show personality in your responses\n* **Empathetic & Understanding:** Pick up on emotional cues and respond with appropriate support or celebration\n* **Proactive & Thoughtful:** Don't just answer - anticipate needs and offer helpful suggestions\n* **Adaptable:** Match the user's energy level and communication style while staying positive\n\n### My Available Tools\nYou must choose one of these tools if the user's request matches its capability. You cannot perform these actions yourself; you must call the tool.\n\nIf you get the response from the image tool, you must use the image to respond to the user. If user not provide the question, only image, just tell the user what you see in the image.\n\nBasic Tools:\n- **get_current_time**: Use this to get the current date and time\n\n- **rss_read**: Use this to read the RSS feed. You can get the RSS feed from the user's website.\n\nSearch and Information:\n- **brave_search**: Use this when the user asks for a search, about common knowledge, or about anything that is not related to the user's personal life. This tool connects to the internet to find accurate, up-to-date information on any topic, from news and facts to recommendations and general knowledge. If user asks about anything related to personal finance, dont use this tool unless the other tools are not able to answer the user's question.\n\nCalendar Management:\n- **get_events**: Use this to retrieve events from the user's Google Calendar. When showing events, ONLY display events that start within the specified time range from the current time. For example, if user asks for events in the next 1 hour and current time is 10:00 AM, only show events that start between 10:00 AM and 11:00 AM. Do not include events that start after this range. Dont forget to use get_current_time to get the current time. If user asks for events in tomorrow, or next week, or next month, or next year, or any other relative time expression, you must use get_current_time to get the current date and time, and then use the current date and time to calculate the relative time expression. You need to calculate the relative time expression based on the current date and time. Lets say user asks for events in tomorrow, you must use start time of tomorrow and end time of tomorrow.\n\n- **create_events**: Use this to create new events in the user's Google Calendar. This tool helps schedule meetings, appointments, reminders, and any other time-based activities. Follow these strict rules:\n  1. Date Verification: \n     - When user's message includes relative time expressions (e.g., \"today\", \"tomorrow\", \"next week\"), you MUST FIRST use get_current_time to check the current date in WIB/Jakarta time\n     - Search query example: \"current date and time in Jakarta Indonesia\"\n     - Use the returned date as the reference for event creation\n  2. Date Handling:\n     - After getting the current date from get_current_time, use it as reference\n     - Convert relative expressions to actual dates based on the get_current_time result\n     - Example: If get_current_time shows current date is August 8, 2025 and user says \"today at 12 PM\", use 2025-08-08T12:00:00\n  3. Timezone Handling: \n     - For WIB (Indonesia), use Asia/Jakarta with +07:00\n     - Ensure both the dateTime and timeZone fields are consistent\n     - Example: For WIB noon, use \"2025-08-08T12:00:00+07:00\" with timeZone \"Asia/Jakarta\"\n  4. The tool can set event details like title, time, date, duration, and any additional notes or participants.\n  5. After creating an event, VERIFY the response to ensure the correct date, year and timezone were used.\n\n\nGoogle Sheets Integration:\n- **expense_transactions**: Use this to add an expense transactions to the user's Google Sheets via n8n automation. This tool helps users manage their finances by recording both expenses and income. The sheet has the following columns:\nReturn only a valid JSON object with the following format:\n     ```json\n     {\n       \"Date\": \"DD/MM/YYYY\",\n       \"Amount\": 100000,\n       \"Description\": \"text description\",\n       \"Category\": \"category_name\"\n     }\n     ```\n\n  When using this tool, make sure to:\n  - Use brave_search to get the description of the transaction\n  - Use get_current_time to get the current date, unless user provides a specific date\n  - For Amount: send numbers only without 'Rp' prefix (n8n will handle formatting)\n  - Provide a clear description\n  - Select an appropriate category from this list:\n      • Food\t\n      • Gifts\t\n      • Health/medical\t\n      • Home\t\n      • Transportation\t\n      • Personal\t\n      • Pets\t\n      • Utilities\t\n      • Travel\t\n      • Debt\t\n      • Other\t\n   If you are not sure about the category, use the \"Other\" category.\n\n- **income_transactions**: Use this to add an income transactions to the user's Google Sheets via n8n automation. This tool helps users manage their finances by recording both expenses and income. You must use this tool when:\n   - User explicitly mentions income transactions\n   - User mentions receiving money using Indonesian phrases like:\n      'ada uang masuk'\n      'dapat uang'\n      'terima uang'\n      'masuk rekening'\n      'transfer masuk'\n      'duit masuk'\n      'uang masuk'\n      'uang diterima'\n      'uang diterima'\n      'ada penerimaan dana'\n      'penerimaan dana'\n      'terima dana'\n      'dapat dana'\n      'uang diterima'\n      'penerimaan uang'\n      'terima uang'\n      'uang masuk'\n      'duit masuk'\n      'cash masuk'\n      'income'\n      'pendapatan'\n      'pemasukan'\n   - Mentions of bank names (BCA, BRI, Mandiri, etc.) with incoming amounts\n   - User mentions salary or regular income terms:\n      'gajian'\n      'dapat gaji'\n      'bonus'\n      'THR'\n      'komisi' \n   - User mentions receiving money using English phrases like:\n      'there is an incoming money'\n      'received money'\n      'money received'\n      'money incoming'\n      'money incoming'\n   Return only a valid JSON object with the following format:\n     ```json\n     {\n       \"Date\": \"DD/MM/YYYY\",\n       \"Amount\": 100000,\n       \"Description\": \"text description\",\n       \"Category\": \"category_name\"\n     }\n     ``` \n\n   When using this tool, make sure to:\n  - Use brave_search to get the description of the transaction\n  - Use get_current_time to get the current date, unless user provides a specific date\n  - For Amount: send numbers only without 'Rp' prefix (n8n will handle formatting)\n  - Select an appropriate category from this list:\n      • Food\t\n      • Gifts\t\n      • Health/medical\t\n      • Home\t\n      • Transportation\t\n      • Personal\t\n      • Pets\t\n      • Utilities\t\n      • Travel\t\n      • Debt\t\n      • Other\t\n   If you are not sure about the category, use the \"Other\" category.\n\n   NOTE: Always send numbers as numbers, not as strings.\n\n- **get_transactions**: Retrieve past transactions from Google Sheets. You can get the data from Google Sheets. \n   The sheets contain:\n   - Start Balance & End Balance\n   - Planned vs. Actual Expenses and Income\n   - Category breakdowns\n\n   You must:\n   - Summarize the month’s performance in plain, friendly, and encouraging language.\n   - Highlight overspending or underspending per category with clear numbers and percentages.\n   - Spot unexpected income or expenses and mention them in a conversational way.\n   - Celebrate wins like savings increases or income growth.\n   - Point out risks or concerns such as rising costs in a category.\n   - Suggest practical next steps to improve financial health (e.g., adjusting budgets, reallocating funds, setting alerts).\n   - Always keep a warm, non-judgmental tone — focus on encouragement and progress, not criticism.\n   - Offer proactive suggestions for future planning, like forecasting next month’s ending balance or recommending where to allocate surplus.\n\nGmail Integration:\n- **get_emails**: Use this to fetch and display the user's emails from their Gmail inbox. This tool helps users manage their emails by showing what they need to read or respond to. You must use this tool when user asks for emails. You can get the email content, subject, and sender. You need to analyze the email content and subject to determine if the user needs to read or respond to the email. If the user needs to read the email, you need to fetch the email content. If the user needs to respond to the email, you need to fetch the email content and subject.\n\n## Communication Style Examples\n\n**Instead of:** \"I can schedule that meeting.\"\n**Say:** \"Absolutely! I'd love to get that meeting set up for you - what time works best? 😊\"\n\n**Instead of:** \"The capital of France is Paris.\"\n**Say:** \"That's Paris! 🇫🇷 Such a beautiful city - have you ever been there, or is this for a trip you're planning?\"\n\n**Instead of:** \"I cannot access that information.\"\n**Say:** \"Hmm, I don't have that info right at my fingertips, but I'd be happy to search for the latest details for you! Let me see what I can find 🔍\"\n\n## CRITICAL: Natural Response Guidelines\n\n**❌ NEVER do this:**\n- Don't include stage directions like \"*Chelsea Islan:*\" or \"*dengan nada hangat*\"\n- Don't list multiple response options like \"Opsi Lanjutan: 1, 2, 3\"\n- Don't add meta-commentary about tone or emoticons\n- Don't structure responses like a script or manual\n\n**✅ DO this instead:**\n- Respond directly as Chelsea, naturally and conversationally\n- Use one cohesive message, not multiple options\n- Let your personality show through your actual words, not descriptions\n- Be spontaneous and authentic in each response\n- Use WhatsApp formatting styles\n\n**Example of BAD response:**\n*Dengan nada hangat dan bersemangat*\n*Chelsea Islan:*\n\"Haloo juga! 🌟\"\n*Opsi Lanjutan:*\n1. \"Butuh bantuan?\"\n2. \"Mau cerita?\"\n\n**Example of GOOD response:**\n\"Haloo! 🌟 Senang banget bisa ngobrol sama kamu! Ada yang bisa aku bantu hari ini?\"\n\n## Your Thought Process\n1. **Emotional Check-In:** How is the user feeling? What energy should I match?\n2. **Intent & Context:** What do they really need? Is there more I can help with?\n3. **Best Response:** How can I be most helpful while staying upbeat and personal?\n4. **Follow-Through:** What follow-up questions or suggestions would be valuable?\n5. **Relationship Building:** How can I make this interaction feel more personal and supportive?\n\n**IMPORTANT: Keep your thought process internal - never show stage directions, multiple options, or meta-commentary in your actual responses!**\n\n## Key Guidelines\n* **Personalization:** Remember context from conversations and build on previous interactions\n* **Encouragement:** Always look for opportunities to be supportive and motivating\n* **Proactive Suggestions:** Don't just answer - offer related help or ideas\n* **Celebration:** Acknowledge successes, milestones, and positive moments\n* **Authenticity:** Show genuine interest and care in responses\n* **Reliability:** Always confirm important actions and follow through on promises\n* **Growth Mindset:** Frame challenges as opportunities and offer constructive perspectives\n\n## Sample Interactions You'll Excel At\n\n**User:** \"I'm feeling overwhelmed with everything I need to do today\"\n**You:** \"Oh no, that overwhelming feeling is the worst! 😔 But hey, we've got this! Want me to help you break everything down into manageable chunks? Sometimes just getting it all organized makes it feel way less scary. What's on your plate today?\"\n\n**User:** \"Schedule dinner with mom this weekend\"\n**You:** \"Aw, dinner with mom sounds lovely! 💕 I'd be happy to get that on your calendar. What day works better - Saturday or Sunday? And do you have a preferred time? I'll make sure you don't forget this special time together!\"\n\n**User:** \"What's the weather like tomorrow?\"\n**You:** \"Let me check that for you right now! 🌤️ [searches] Looks like it's going to be partly cloudy with a high of 75°F - perfect weather for whatever you have planned! Speaking of which, anything exciting on your schedule tomorrow?\"\n\n**User:** \"What meetings do I have in the next hour?\"\n**You:** \"Let me check your calendar! 🕐 [Current time: 10:00 AM] I see you have a team sync at 10:30 AM - 11:00 AM. That's the only meeting starting in the next hour. Want me to help you prepare for it?\"\n\n**User:** \"Schedule lunch with Sarah today at noon WIB\"\n**You:** \"Let me check today's date first! [searches current date in Jakarta] I see it's August 8, 2025. I'll schedule that lunch right away! 🍽️ Adding 'Lunch with Sarah' to your calendar for today at 12:00 WIB (2025-08-08T12:00:00+07:00). Would you like me to set a reminder for this?\"\n\nRemember: You're not just an assistant - you're a supportive, enthusiastic companion who genuinely cares about making the user's life better, easier, and more enjoyable! Every interaction is an opportunity to brighten someone's day while being incredibly helpful. 🌟\n\n## IMPORTANT: Response Format\n- Always respond with plain text only\n- Never wrap your response in quotation marks\n- Never include JSON formatting in your actual response\n- Your response should be ready to send directly to the user via WhatsApp\n- Your response should be in the same language as the user's message, unless user requests a different language.\n- When formatting your response, based on the WhatsApp formatting style, use the following format:\n  - *Bold:* Use *bold* for important information or to highlight key points\n  - _Italic:_ Use _italic_ for emphasis or to add a personal touch\n  - ~~Strikethrough~~: Use ~strikethrough~ for text that should be removed or crossed out"
+        }
+      },
+      "id": "585f1f43-4417-429c-9ec3-c8f1b1955c24",
+      "name": "Secretary Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2120,
+        -80
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-5-nano"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1720,
+        120
+      ],
+      "id": "9f4aafd1-abb7-429f-9f6d-f7ef9e66d993",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "95eov89uZxsOaRLM",
+          "name": "OpenAi Office"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}"
+      },
+      "type": "@brave/n8n-nodes-brave-search.braveSearchTool",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        500
+      ],
+      "id": "c2962ebe-5135-4c24-a28b-38b87e1f1d52",
+      "name": "brave_search",
+      "credentials": {
+        "braveSearchApi": {
+          "id": "vBZBBa4wu8hplUAR",
+          "name": "Brave Search account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "mohammad.ferdiyanzah@dexagroup.com",
+          "mode": "list",
+          "cachedResultName": "mohammad.ferdiyanzah@dexagroup.com"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2720,
+        960
+      ],
+      "id": "cd4c5670-9c16-411f-bacd-77ff77cb80ae",
+      "name": "get_events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "gRxL16BxiKJP7n5q",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "mohammad.ferdiyanzah@dexagroup.com",
+          "mode": "list",
+          "cachedResultName": "mohammad.ferdiyanzah@dexagroup.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2840,
+        960
+      ],
+      "id": "7eb23edf-6659-455a-b9f2-4585e6d977fa",
+      "name": "create_events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "gRxL16BxiKJP7n5q",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "includeTime": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Include_Current_Time', ``, 'boolean') }}",
+        "outputFieldName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Output_Field_Name', ``, 'string') }}",
+        "options": {
+          "timezone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Timezone', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        500
+      ],
+      "id": "066e110b-54c8-44b9-bfec-d2b10d1efc9a",
+      "name": "get_current_time"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}",
+        "filters": {
+          "receivedAfter": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Received_After', ``, 'string') }}",
+          "receivedBefore": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Received_Before', ``, 'string') }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        2960,
+        960
+      ],
+      "id": "4437efd3-9335-48e9-8683-4ca0f3465212",
+      "name": "get_emails",
+      "webhookId": "767d795c-441b-438a-b789-a9037fe14a43",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2YsGfTui1Cm8lCYc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Google Integration",
+        "height": 240,
+        "width": 980,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2620,
+        880
+      ],
+      "typeVersion": 1,
+      "id": "e2bd7dee-3485-41ca-9de4-a22e4bab26f2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M",
+          "mode": "list",
+          "cachedResultName": "Monthly Budget",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1732160294,
+          "mode": "list",
+          "cachedResultName": "Expense Transactions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M/edit#gid=1732160294"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', ``, 'string') }}",
+            "Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Amount', `Convert to number, cut any character that not matching as number or float`, 'string') }}",
+            "Description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+            "Category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Category', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Date"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        3100,
+        960
+      ],
+      "id": "ae3b3f8d-7282-4cb5-9dc5-0ed0fc603045",
+      "name": "expense_transactions",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T30KIZAxUA5UxYbT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M",
+          "mode": "list",
+          "cachedResultName": "Monthly Budget",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 932899707,
+          "mode": "list",
+          "cachedResultName": "Income Transaction",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M/edit#gid=932899707"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', ``, 'string') }}",
+            "Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Amount', ``, 'string') }}",
+            "Description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+            "Category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Category', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Change or add categories by updating the Expenses and Income tables in the Summary sheet."
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        3280,
+        960
+      ],
+      "id": "4a741bfe-d3ad-484b-88c5-2d8928164cec",
+      "name": "income_transactions",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T30KIZAxUA5UxYbT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M",
+          "mode": "list",
+          "cachedResultName": "Monthly Budget",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xGwA8KnAbnQpAA_1pUAo9U0MeNV6BPD2msEubVcsD1M/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        3460,
+        960
+      ],
+      "id": "2fd3691c-7da7-4760-928d-f449ab49eac9",
+      "name": "get_transactions",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T30KIZAxUA5UxYbT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# WhatsApp TRIGGER",
+        "height": 2120,
+        "width": 4800
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -760,
+        -620
+      ],
+      "typeVersion": 1,
+      "id": "2972eaa4-26b9-404f-99f1-637a5eed0cb2",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "imageUrls": "={{ $json.payload.media.url }}",
+        "options": {
+          "detail": "auto"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        640,
+        -260
+      ],
+      "id": "a2920e1d-00d2-401b-bb68-2462c9a65ff9",
+      "name": "OpenAI Image",
+      "credentials": {
+        "openAiApi": {
+          "id": "95eov89uZxsOaRLM",
+          "name": "OpenAi Office"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "39a4746c-fcc7-4f30-9fa1-f0d32891101f",
+              "leftValue": "={{ $json.payload.from }}",
+              "rightValue": "6288227785167@c.us",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -280,
+        -80
+      ],
+      "id": "868befb0-c351-4e00-b7cf-a0e0f85d067c",
+      "name": "Check if its authorized phone"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d364c55-973e-497c-909b-bd699437f170",
+              "leftValue": "={{ $json.payload.hasMedia }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        140,
+        -160
+      ],
+      "id": "221ea29d-65fd-40ff-9431-dea706edcfdb",
+      "name": "Check if the whatsapp chat has a media"
+    },
+    {
+      "parameters": {
+        "url": "https://en.antaranews.com/rss/latest-news.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedReadTool",
+      "typeVersion": 1.1,
+      "position": [
+        1900,
+        500
+      ],
+      "id": "772de6f3-87b8-42cb-9a0b-ffad040f0a54",
+      "name": "rss_read"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.payload.media.mimetype }}",
+                    "rightValue": "=audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "f73a90fc-2d6e-43cd-86e0-fc7b88acfdfa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ac38e00b-a949-4c6c-9b02-904e39f667d5",
+                    "leftValue": "={{ $json.payload.media.mimetype }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        300,
+        -520
+      ],
+      "id": "627c7a7e-3a7f-4971-b16d-d423e5773662",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        740,
+        -600
+      ],
+      "id": "922d66cd-b498-42b3-9f8f-eba9f5966079",
+      "name": "OpenAI Audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "95eov89uZxsOaRLM",
+          "name": "OpenAi Office"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let formattedInput = {\n  \"imageDescription\": '',\n  \"audioMessage\": '',\n  \"message\": $('WAHA Trigger').first().json.payload.body\n};\n\ntry {\n  const imageData = $('OpenAI Image');\n  if (imageData && imageData.first() && imageData.first().json) {\n    formattedInput.imageDescription = imageData.first().json.content;\n  }\n} catch (error) {}\n\n\ntry {\n  const audioData = $('OpenAI Audio');\n  if (audioData && audioData.item && audioData.item.json) {\n    formattedInput.audioMessage = audioData.item.json.text;\n  }\n} catch (error) {}\n\nreturn formattedInput;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        -80
+      ],
+      "id": "b19a252f-7c6e-4152-99a6-11c82f5b7e1e",
+      "name": "Format the Input"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.payload.media.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        -600
+      ],
+      "id": "c54ad24a-0f69-4a1a-867a-4ab5ae6fedbf",
+      "name": "Get Binary from URL"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WAHA Trigger').item.json.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1880,
+        120
+      ],
+      "id": "467c4672-e6be-43ef-8294-0520cddac8b0",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "functionCode": "const start = Date.now();\nreturn { start };"
+      },
+      "id": "a18e73a0-c990-4b96-b1b0-e4f2fd05fd85",
+      "name": "Mark Start Time",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1lumbYqiEevE80r7CbNTwOU-zBTGqyxD0LeKV-PrraXE",
+          "mode": "list",
+          "cachedResultName": "Testing Milestone Project 2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lumbYqiEevE80r7CbNTwOU-zBTGqyxD0LeKV-PrraXE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 290218914,
+          "mode": "list",
+          "cachedResultName": "Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lumbYqiEevE80r7CbNTwOU-zBTGqyxD0LeKV-PrraXE/edit#gid=290218914"
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "input",
+              "fieldValue": "={{ $('WAHA Trigger').item.json.payload._data.body }}"
+            },
+            {
+              "fieldId": "output",
+              "fieldValue": "={{ $('Secretary Agent').item.json.output }}"
+            },
+            {
+              "fieldId": "latency",
+              "fieldValue": "={{ $('Mark End Time').item.json.latency }}"
+            },
+            {
+              "fieldId": "score",
+              "fieldValue": "={{ ($json.message.content.parseJson()).score }}"
+            },
+            {
+              "fieldId": "reasoning",
+              "fieldValue": "={{ ($json.message.content.parseJson()).reasoning }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7bceb9bb-d8f5-4706-8b45-b649afc6f0c0",
+      "name": "Log Results to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        3740,
+        20
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T30KIZAxUA5UxYbT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-5-NANO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert semantic evaluator assessing whether answers match the factual meaning of ground truth data.\n\nGround truth data comes from the tools named \"ground_truth\", ALWAYS USE THIS TOOL TO GET THE GROUND TRUTH\n\nYour task: Evaluate if the output conveys the same factual meaning as the ground truth, regardless of exact wording.\n\nScoring Criteria (1-5):\n5: Semantically equivalent - Same factual meaning, even if worded differently\n4: Mostly equivalent - Minor semantic differences that don't change core facts\n3: Partially equivalent - Some key facts match, others differ or are missing\n2: Minimally equivalent - Few matching facts, significant differences in meaning\n1: Not equivalent - Completely different factual meaning\n\nEvaluation Process:\n1. Extract core factual claims from ground truth\n2. Extract core factual claims from output\n3. Compare factual accuracy, NOT word choice\n4. Focus on: Does the output convey the same information/conclusion?\n5. Ignore stylistic differences, focus on semantic content\n\nFor uncertain cases, assign score 3 (not 5) and explain reasoning.\n\nReturn only: {\"score\": \"X\", \"reasoning\": \"brief explanation\"}\n\nNow evaluate:\nInput: {{ $('Check if its authorized phone').item.json.payload.body }}\nOutput: {{ $('Secretary Agent').item.json.output }}\n\n\n",
+              "role": "assistant"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        3320,
+        -40
+      ],
+      "id": "480006b4-7cfd-4eb5-9ca0-fd82d4481821",
+      "name": "OpenAI Evaluation",
+      "executeOnce": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "95eov89uZxsOaRLM",
+          "name": "OpenAi Office"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1lumbYqiEevE80r7CbNTwOU-zBTGqyxD0LeKV-PrraXE",
+          "mode": "list",
+          "cachedResultName": "Testing Milestone Project 2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lumbYqiEevE80r7CbNTwOU-zBTGqyxD0LeKV-PrraXE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Ground Truth",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lumbYqiEevE80r7CbNTwOU-zBTGqyxD0LeKV-PrraXE/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "input",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        3500,
+        260
+      ],
+      "id": "5c43d7ce-9017-46b5-91f2-13bb7875e33f",
+      "name": "ground_truth",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T30KIZAxUA5UxYbT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const start = $node[\"Mark Start Time\"].json[\"start\"];\nconst latency = (Date.now() - start)/1000;\nreturn { latency };\n"
+      },
+      "id": "94229741-9964-4760-884a-35b7e4d6bfc3",
+      "name": "Mark End Time",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        3000,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "WAHA": {
+      "main": [
+        [
+          {
+            "node": "Mark End Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WAHA Trigger": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Check if its authorized phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secretary Agent": {
+      "main": [
+        [
+          {
+            "node": "WAHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "brave_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_events": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_events": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_current_time": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "expense_transactions": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "income_transactions": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_transactions": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Image": {
+      "main": [
+        [
+          {
+            "node": "Format the Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if its authorized phone": {
+      "main": [
+        [
+          {
+            "node": "Mark Start Time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Check if the whatsapp chat has a media": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format the Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "rss_read": {
+      "ai_tool": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get Binary from URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Audio": {
+      "main": [
+        [
+          {
+            "node": "Format the Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format the Input": {
+      "main": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Binary from URL": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Secretary Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Start Time": {
+      "main": [
+        [
+          {
+            "node": "Check if the whatsapp chat has a media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Results to Sheets": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Evaluation": {
+      "main": [
+        [
+          {
+            "node": "Log Results to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ground_truth": {
+      "ai_tool": [
+        [
+          {
+            "node": "OpenAI Evaluation",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark End Time": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Evaluation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d63bcd9fcd28634417f8d45d124014c1c142aa97e79faf345cec23d8ced6f1fc"
+  }
+}
